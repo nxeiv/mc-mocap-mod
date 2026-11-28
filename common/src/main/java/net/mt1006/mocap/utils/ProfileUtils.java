@@ -119,7 +119,7 @@ public class ProfileUtils
 		try
 		{
 			MinecraftProfilePropertiesResponse response = client.get(
-					HttpAuthenticationService.constantURL("https://sessionserver.mojang.com/session/minecraft/profile/"
+					constantURL("https://sessionserver.mojang.com/session/minecraft/profile/"
 							+ UndashedUuid.toString(nameAndId.id()) + "?unsigned=false"),
 					MinecraftProfilePropertiesResponse.class);
 
