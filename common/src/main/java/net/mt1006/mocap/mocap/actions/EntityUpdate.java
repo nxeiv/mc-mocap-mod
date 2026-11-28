@@ -179,7 +179,7 @@ public class EntityUpdate implements MocapAction
 				return Result.OK;
 
 			case KILL:
-				entity.invulnerableTime = 0; // for sound effect
+				entity.setInvulnerableTime(0); // for sound effect
 				entity.kill(ctx.getLevel());
 				return Result.OK;
 
@@ -217,7 +217,7 @@ public class EntityUpdate implements MocapAction
 		entity.setPos(ctx.getTransformer().transformPos(position));
 		entity.setDeltaMovement(0.0, 0.0, 0.0);
 		entity.setNoGravity(true);
-		entity.setInvulnerable(ctx.getConfig().getInvulnerablePlayback());
+		entity.setPermanentlyInvulnerable(ctx.getConfig().getInvulnerablePlayback());
 		entity.addTag(PlaybackManager.MOCAP_ENTITY_TAG);
 		if (entity instanceof Mob) { ((Mob)entity).setNoAi(true); }
 		ctx.getModifiers().getTransformations().applyScaleToEntity(entity);
