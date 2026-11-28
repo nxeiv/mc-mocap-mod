@@ -1,0 +1,15 @@
+recording:
+  # Sample one frame per server tick (20 frames per second).
+  sample-interval-ticks: 1
+  # Maximum recording length. Set to 0 for unlimited.
+  max-duration-seconds: 600
+
+playback:
+  # Remove playback NPCs automatically when a recording ends.
+  despawn-on-finish: true
+  # Do not put recorded NPCs into the tab list by default.
+  show-in-tab: false
+
+storage:
+  recordings-folder: recordings
+  scenes-folder: scenes
