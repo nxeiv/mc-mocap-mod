@@ -49,7 +49,10 @@ public final class PlaybackService {
             return false;
         }
         Runnable start = () -> startNow(ownerId, recording, resolvedSkin, offsetX, offsetY, offsetZ);
-        if (delayTicks <= 0) {
+        long elapsedMillis = System.currentTimeMillis() - plugin.enabledAtMillis();
+        long startupDelayTicks = Math.max(0L, (10_000L - elapsedMillis + 49L) / 50L);
+        long effectiveDelayTicks = Math.max(delayTicks, startupDelayTicks);
+        if (effectiveDelayTicks <= 0) {
             start.run();
         } else {
             final BukkitTask[] holder = new BukkitTask[1];
@@ -62,7 +65,7 @@ public final class PlaybackService {
                     }
                 }
                 start.run();
-            }, delayTicks);
+            }, effectiveDelayTicks);
             pendingStarts.computeIfAbsent(ownerId, ignored -> new ArrayList<>()).add(holder[0]);
         }
         return true;
