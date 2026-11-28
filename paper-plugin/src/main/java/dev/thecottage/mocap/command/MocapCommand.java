@@ -6,10 +6,9 @@ import dev.thecottage.mocap.recording.MocapRecording;
 import dev.thecottage.mocap.recording.RecordingManager;
 import dev.thecottage.mocap.scene.SceneData;
 import dev.thecottage.mocap.scene.SceneEntry;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
+import io.papermc.paper.command.brigadier.BasicCommand;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.command.CommandSender;
-import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
 import java.io.IOException;
@@ -19,7 +18,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
-public final class MocapCommand implements CommandExecutor, TabCompleter {
+public final class MocapCommand implements BasicCommand {
     private final CottageMocapPlugin plugin;
 
     public MocapCommand(CottageMocapPlugin plugin) {
@@ -27,7 +26,11 @@ public final class MocapCommand implements CommandExecutor, TabCompleter {
     }
 
     @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+    public void execute(CommandSourceStack source, String[] args) {
+        handle(source.getSender(), args);
+    }
+
+    private void handle(CommandSender sender, String[] args) {
         if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
             help(sender);
             return true;
@@ -323,7 +326,11 @@ public final class MocapCommand implements CommandExecutor, TabCompleter {
     }
 
     @Override
-    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+    public List<String> suggest(CommandSourceStack source, String[] args) {
+        return complete(source.getSender(), args);
+    }
+
+    private List<String> complete(CommandSender sender, String[] args) {
         if (args.length == 1) {
             return filter(List.of("help", "record", "list", "play", "stop", "actors", "delete", "scene"), args[0]);
         }
