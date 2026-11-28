@@ -38,12 +38,12 @@ public class FakePlayer extends ServerPlayer
 		this.connection = new FakePlayerNetHandler(level.getServer(), this, profile);
 		this.isInvulnerable = isInvulnerable;
 
-		this.invulnerableTime = 0;
+		setInvulnerableTime(0);
 	}
 
 	@Override public void tick()
 	{
-		if (!isInvulnerable && invulnerableTime > 0) { invulnerableTime--; }
+		if (!isInvulnerable && getInvulnerableTime() > 0) { setInvulnerableTime(getInvulnerableTime() - 1); }
 
 		if (dyingTicks >= 0)
 		{
