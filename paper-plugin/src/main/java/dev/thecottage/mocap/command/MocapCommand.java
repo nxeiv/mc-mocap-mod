@@ -33,7 +33,7 @@ public final class MocapCommand implements BasicCommand {
     private void handle(CommandSender sender, String[] args) {
         if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
             help(sender);
-            return true;
+            return;
         }
 
         switch (args[0].toLowerCase(Locale.ROOT)) {
@@ -48,7 +48,6 @@ public final class MocapCommand implements BasicCommand {
                 sender.sendMessage("§cUnknown subcommand. Use §f/mocap help§c.");
             }
         }
-        return true;
     }
 
     private void record(CommandSender sender, String[] args) {
