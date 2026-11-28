@@ -1,0 +1,36 @@
+name: CottageMocap
+version: '${version}'
+main: dev.thecottage.mocap.CottageMocapPlugin
+api-version: '26.3'
+author: The Cottage
+description: Record Minecraft performances and replay them as player-style NPCs.
+softdepend:
+  - FancyNpcs
+
+commands:
+  mocap:
+    description: Record, replay, and manage cinematic performances.
+    usage: /mocap help
+    aliases: [cottage-mocap, cmocap]
+
+permissions:
+  cottage.mocap.use:
+    description: Use CottageMocap commands.
+    default: op
+  cottage.mocap.record:
+    description: Record and save performances.
+    default: op
+  cottage.mocap.play:
+    description: Spawn and control recorded actors.
+    default: op
+  cottage.mocap.manage:
+    description: Delete recordings and manage scenes.
+    default: op
+  cottage.mocap.admin:
+    description: Stop all actors and access every CottageMocap feature.
+    default: op
+    children:
+      cottage.mocap.use: true
+      cottage.mocap.record: true
+      cottage.mocap.play: true
+      cottage.mocap.manage: true
