@@ -1,0 +1,12 @@
+name: CottageMocap
+version: '${version}'
+main: dev.thecottage.mocap.CottageMocapPlugin
+api-version: '26.3'
+description: Record Minecraft performances and replay them as player-style NPCs.
+author: The Cottage
+dependencies:
+  server:
+    FancyNpcs:
+      load: BEFORE
+      required: true
+      join-classpath: true
