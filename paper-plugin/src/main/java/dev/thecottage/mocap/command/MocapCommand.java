@@ -162,7 +162,7 @@ public final class MocapCommand implements BasicCommand {
                     : "§aPlaying §f" + optional.get().name() + " §a" + repeatCount + " times as §f" + skin + "§a.")
                     : "§aPlaying §f" + optional.get().name() + " §aas §f" + skin + "§a.");
         } else {
-            sender.sendMessage("§cThat recording has no frames to play.");
+            sender.sendMessage("§cCould not start playback: the recording may be empty or the active actor limit has been reached.");
         }
     }
 
