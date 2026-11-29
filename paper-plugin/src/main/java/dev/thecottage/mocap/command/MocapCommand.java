@@ -293,9 +293,29 @@ public final class MocapCommand implements BasicCommand {
 
     private void playScene(CommandSender sender, String[] args) {
         if (!allowed(sender, "cottage.mocap.play")) return;
-        if (args.length != 3) {
-            sender.sendMessage("§eUse: /mocap scene play <scene>");
+        if (args.length < 3 || args.length > 5) {
+            sender.sendMessage("§eUse: /mocap scene play <scene> [loop [count]]");
             return;
+        }
+        int repeatCount = 1;
+        if (args.length >= 4) {
+            if (!args[3].equalsIgnoreCase("loop")) {
+                sender.sendMessage("§eUse: /mocap scene play <scene> [loop [count]]");
+                return;
+            }
+            repeatCount = 0;
+            if (args.length == 5) {
+                try {
+                    repeatCount = Integer.parseInt(args[4]);
+                } catch (NumberFormatException exception) {
+                    sender.sendMessage("§cLoop count must be a number.");
+                    return;
+                }
+                if (repeatCount < 1 || repeatCount > 10000) {
+                    sender.sendMessage("§cLoop count must be between 1 and 10000.");
+                    return;
+                }
+            }
         }
         Optional<SceneData> optional = plugin.scenes().load(args[2]);
         if (optional.isEmpty()) {
@@ -314,11 +334,12 @@ public final class MocapCommand implements BasicCommand {
             String skin = entry.skinName() == null || entry.skinName().isBlank()
                     ? recording.get().authorName() : entry.skinName();
             if (plugin.playback().play(ownerId, recording.get(), skin,
-                    entry.offsetX(), entry.offsetY(), entry.offsetZ(), entry.delayTicks())) {
+                    entry.offsetX(), entry.offsetY(), entry.offsetZ(), entry.delayTicks(), repeatCount)) {
                 scheduled++;
             }
         }
-        sender.sendMessage("§aQueued " + scheduled + " actor(s) for scene §f" + scene.name() + "§a.");
+        sender.sendMessage("§aQueued " + scheduled + " actor(s) for scene §f" + scene.name()
+                + (repeatCount == 0 ? " §awith infinite looping." : repeatCount > 1 ? " §a(" + repeatCount + " passes)." : "§a."));
     }
 
     private boolean allowed(CommandSender sender, String permission) {
@@ -343,7 +364,7 @@ public final class MocapCommand implements BasicCommand {
         sender.sendMessage("§f/mocap delete <name> §7Delete a recording");
         sender.sendMessage("§f/mocap scene create <name> §7Create a multi-actor scene");
         sender.sendMessage("§f/mocap scene add <scene> <recording> [delay] [x] [y] [z] [skin]");
-        sender.sendMessage("§f/mocap scene play <scene> §7Play all scene entries");
+        sender.sendMessage("§f/mocap scene play <scene> [loop [count]] §7Play or loop a whole scene");
         sender.sendMessage("§f/mocap scene remove <scene> <number> §7Remove a scene entry");
         sender.sendMessage("§f/mocap scene list/delete <name> §7Manage scenes");
         sender.sendMessage("§8§m--------------------------------");
