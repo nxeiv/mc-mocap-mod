@@ -20,6 +20,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Iterator;
 import java.util.UUID;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -111,14 +112,14 @@ public final class PlaybackService {
 
     private void tickActors() {
         if (active.isEmpty()) return;
-        // Snapshot permits stop() to remove entries while this shared tick is running.
-        for (Map.Entry<String, ActivePlayback> entry : new ArrayList<>(active.entrySet())) {
-            String id = entry.getKey();
-            ActivePlayback actor = entry.getValue();
+        Iterator<Map.Entry<String, ActivePlayback>> iterator = active.entrySet().iterator();
+        while (iterator.hasNext()) {
+            ActivePlayback actor = iterator.next().getValue();
             if (actor.frameIndex >= actor.recording.frames().size()) {
                 actor.completedPasses++;
                 if (actor.repeatCount != 0 && actor.completedPasses >= actor.repeatCount) {
-                    stop(id);
+                    iterator.remove();
+                    removeNpc(actor);
                     continue;
                 }
                 actor.frameIndex = 0;
@@ -164,13 +165,17 @@ public final class PlaybackService {
     public boolean stop(String npcName) {
         ActivePlayback playback = active.remove(npcName);
         if (playback == null) return false;
+        removeNpc(playback);
+        return true;
+    }
+
+    private void removeNpc(ActivePlayback playback) {
         try {
             playback.npc.removeForAll();
             FancyNpcsPlugin.get().getNpcManager().removeNpc(playback.npc);
         } catch (Exception exception) {
-            plugin.getLogger().warning("Could not fully remove playback actor " + npcName + ": " + exception.getMessage());
+            plugin.getLogger().warning("Could not fully remove playback actor: " + exception.getMessage());
         }
-        return true;
     }
 
     public int stopOwnedBy(UUID ownerId) {
