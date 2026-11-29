@@ -113,12 +113,10 @@ public final class MocapCommand implements BasicCommand {
     }
 
     private void play(CommandSender sender, String[] args) {
-        if (!allowed(sender, "cottage.mocap.play")) {
-            return;
-        }
-        if (args.length != 2 && !(args.length == 4 && args[2].equalsIgnoreCase("as"))) {
-            sender.sendMessage("§eUse: /mocap play <recording> [as <player-skin>]");
-            sender.sendMessage("§7Example: /mocap play backyard_intro as FlameFrags");
+        if (!allowed(sender, "cottage.mocap.play")) return;
+        if (args.length < 2 || args.length > 6) {
+            sender.sendMessage("§eUse: /mocap play <recording> [as <skin>] [loop [count]]");
+            sender.sendMessage("§7Examples: /mocap play idle loop | /mocap play walk as FlameFrags loop 5");
             return;
         }
         Optional<MocapRecording> optional = plugin.recordings().load(args[1]);
@@ -126,16 +124,43 @@ public final class MocapCommand implements BasicCommand {
             sender.sendMessage("§cRecording not found. Use §f/mocap list§c.");
             return;
         }
-        MocapRecording recording = optional.get();
-        String skin = args.length == 4 ? args[3] : recording.authorName();
+        String skin = optional.get().authorName();
+        int repeatCount = 1;
+        boolean sawLoop = false;
+        for (int i = 2; i < args.length; i++) {
+            if (args[i].equalsIgnoreCase("as") && i + 1 < args.length && !sawLoop) {
+                skin = args[++i];
+            } else if (args[i].equalsIgnoreCase("loop") && !sawLoop) {
+                sawLoop = true;
+                repeatCount = 0;
+                if (i + 1 < args.length) {
+                    try {
+                        repeatCount = Integer.parseInt(args[i + 1]);
+                        i++;
+                        if (repeatCount < 1 || repeatCount > 10000) {
+                            sender.sendMessage("§cLoop count must be between 1 and 10000, or omit it for infinite looping.");
+                            return;
+                        }
+                    } catch (NumberFormatException ignored) {
+                        // A non-number is rejected by the extra-argument check below.
+                    }
+                }
+            } else {
+                sender.sendMessage("§eUse: /mocap play <recording> [as <skin>] [loop [count]]");
+                return;
+            }
+        }
         if (!PlaybackService.isValidPlayerName(skin)) {
             sender.sendMessage("§cSkin source must be a valid Minecraft username (3–16 letters, numbers, or underscores).");
             return;
         }
         UUID ownerId = sender instanceof Player player ? player.getUniqueId() : UUID.randomUUID();
-        boolean started = plugin.playback().play(ownerId, recording, skin, 0, 0, 0, 0);
+        boolean started = plugin.playback().play(ownerId, optional.get(), skin, 0, 0, 0, 0, repeatCount);
         if (started) {
-            sender.sendMessage("§aPlaying §f" + recording.name() + " §aas §f" + skin + "§a.");
+            sender.sendMessage(sawLoop
+                    ? (repeatCount == 0 ? "§aLooping §f" + optional.get().name() + " §aindefinitely as §f" + skin + "§a."
+                    : "§aPlaying §f" + optional.get().name() + " §a" + repeatCount + " times as §f" + skin + "§a.")
+                    : "§aPlaying §f" + optional.get().name() + " §aas §f" + skin + "§a.");
         } else {
             sender.sendMessage("§cThat recording has no frames to play.");
         }
@@ -312,7 +337,7 @@ public final class MocapCommand implements BasicCommand {
         sender.sendMessage("§f/mocap record save <name> §7Save the last recording");
         sender.sendMessage("§f/mocap record cancel §7Discard an active/unsaved take");
         sender.sendMessage("§f/mocap list §7List saved recordings");
-        sender.sendMessage("§f/mocap play <name> [as <player>] §7Play with a player's skin");
+        sender.sendMessage("§f/mocap play <name> [as <player>] [loop [count]] §7Play once or loop");
         sender.sendMessage("§f/mocap stop [all] §7Stop your actors; admin can stop all");
         sender.sendMessage("§f/mocap actors §7List currently playing actors");
         sender.sendMessage("§f/mocap delete <name> §7Delete a recording");
