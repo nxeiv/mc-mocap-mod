@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 public final class PlaybackService {
@@ -135,9 +136,9 @@ public final class PlaybackService {
     }
 
     private boolean sameEquipment(FrameData a, FrameData b) {
-        return a.mainHand().equals(b.mainHand()) && a.offHand().equals(b.offHand())
-                && a.helmet().equals(b.helmet()) && a.chestplate().equals(b.chestplate())
-                && a.leggings().equals(b.leggings()) && a.boots().equals(b.boots());
+        return Objects.equals(a.mainHand(), b.mainHand()) && Objects.equals(a.offHand(), b.offHand())
+                && Objects.equals(a.helmet(), b.helmet()) && Objects.equals(a.chestplate(), b.chestplate())
+                && Objects.equals(a.leggings(), b.leggings()) && Objects.equals(a.boots(), b.boots());
     }
 
     private Location location(World world, FrameData frame, double x, double y, double z) {
