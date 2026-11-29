@@ -9,6 +9,8 @@ playback:
   despawn-on-finish: true
   # Do not put recorded NPCs into the tab list by default.
   show-in-tab: false
+  # Maximum simultaneous playback actors. Set to 0 for no plugin-side limit.
+  max-active-actors: 64
 
 storage:
   recordings-folder: recordings
