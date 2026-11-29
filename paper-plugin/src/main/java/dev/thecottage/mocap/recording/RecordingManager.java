@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -31,6 +32,12 @@ public final class RecordingManager {
     private final CottageMocapPlugin plugin;
     private final File directory;
     private final Map<UUID, ActiveSession> active = new HashMap<>();
+    private static final int RECORDING_CACHE_LIMIT = 32;
+    private final Map<String, MocapRecording> cache = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, MocapRecording> eldest) {
+            return size() > RECORDING_CACHE_LIMIT;
+        }
+    };
     private final Map<UUID, MocapRecording> pending = new HashMap<>();
 
     public RecordingManager(CottageMocapPlugin plugin) {
@@ -190,12 +197,16 @@ public final class RecordingManager {
             yaml.set(path + ".equipment.boots", frame.boots());
         }
         yaml.save(fileFor(recording.name()));
+        cache.put(recording.name().toLowerCase(Locale.ROOT), recording);
     }
 
     public Optional<MocapRecording> load(String name) {
         if (!isSafeName(name)) {
             return Optional.empty();
         }
+        String cacheKey = name.toLowerCase(Locale.ROOT);
+        MocapRecording cached = cache.get(cacheKey);
+        if (cached != null) return Optional.of(cached);
         File file = fileFor(name);
         if (!file.isFile()) {
             return Optional.empty();
@@ -241,7 +252,9 @@ public final class RecordingManager {
                     item(yaml, equipment + "boots")
             ));
         }
-        return Optional.of(new MocapRecording(name, author, authorUuid, world, created, List.copyOf(frames)));
+        MocapRecording recording = new MocapRecording(name, author, authorUuid, world, created, List.copyOf(frames));
+        cache.put(cacheKey, recording);
+        return Optional.of(recording);
     }
 
     private ItemStack item(YamlConfiguration yaml, String path) {
@@ -264,7 +277,10 @@ public final class RecordingManager {
     }
 
     public boolean delete(String name) {
-        return isSafeName(name) && fileFor(name).isFile() && fileFor(name).delete();
+        if (!isSafeName(name)) return false;
+        boolean deleted = fileFor(name).isFile() && fileFor(name).delete();
+        if (deleted) cache.remove(name.toLowerCase(Locale.ROOT));
+        return deleted;
     }
 
     public boolean exists(String name) {
