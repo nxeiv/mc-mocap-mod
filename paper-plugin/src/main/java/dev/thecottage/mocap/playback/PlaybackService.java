@@ -54,6 +54,9 @@ public final class PlaybackService {
                         double offsetX, double offsetY, double offsetZ, long delayTicks, int repeatCount) {
         if (recording == null || recording.frames() == null || recording.frames().isEmpty()
                 || repeatCount < 0) return false;
+        int actorLimit = plugin.getConfig().getInt("playback.max-active-actors", 64);
+        int queuedStarts = pendingStarts.values().stream().mapToInt(List::size).sum();
+        if (actorLimit > 0 && active.size() + queuedStarts >= actorLimit) return false;
         String resolvedSkin = skinName == null || skinName.isBlank() ? recording.authorName() : skinName;
         if (!isValidPlayerName(resolvedSkin)) return false;
 
