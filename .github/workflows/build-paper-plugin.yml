@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "paper-plugin-26.3"
+      - "feature/scalable-loop-playback"
     paths:
       - "paper-plugin/**"
       - ".github/workflows/build-paper-plugin.yml"
